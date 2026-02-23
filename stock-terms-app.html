@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>株式投資 用語マスター</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3a;
+    --accent: #e8c547;
+    --accent2: #4fe3a0;
+    --accent3: #f06060;
+    --accent4: #a78bfa;
+    --text: #e8e8f0;
+    --text-dim: #888899;
+    --font-display: 'Noto Serif JP', serif;
+    --font-mono: 'Space Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-display); min-height: 100vh; overflow-x: hidden; }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(232,197,71,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(232,197,71,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none; z-index: 0;
+  }
+  .app { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 20px; }
+
+  /* Header */
+  header { text-align: center; padding: 40px 0 30px; border-bottom: 1px solid var(--border); margin-bottom: 30px; position: relative; }
+  header::after {
+    content: '株式'; position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    font-size: 120px; font-weight: 900; color: rgba(232,197,71,0.04); pointer-events: none; white-space: nowrap; letter-spacing: -5px;
+  }
+  header h1 { font-size: clamp(28px, 5vw, 48px); font-weight: 900; letter-spacing: 0.05em; color: var(--accent); position: relative; }
+  header p { color: var(--text-dim); font-family: var(--font-mono); font-size: 12px; margin-top: 8px; letter-spacing: 0.2em; text-transform: uppercase; }
+
+  /* Stats bar */
+  .stats-bar { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+  .stat-box {
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 10px 18px; font-family: var(--font-mono); font-size: 11px;
+    color: var(--text-dim); flex: 1; min-width: 80px; text-align: center;
+  }
+  .stat-box span { display: block; font-size: 22px; font-weight: 700; color: var(--accent); margin-top: 2px; }
+  .stat-box .btn-reset-known {
+    display: block; margin: 6px auto 0; padding: 3px 10px;
+    border: 1px solid var(--border); background: transparent; color: var(--text-dim);
+    font-family: var(--font-mono); font-size: 10px; cursor: pointer; transition: all 0.2s;
+    letter-spacing: 0.05em; opacity: 0.5;
+  }
+  .stat-box .btn-reset-known:hover { opacity: 1; border-color: var(--accent3); color: var(--accent3); }
+  .stat-box.weak-box span { color: var(--accent3); }
+
+  /* Nav Tabs */
+  .nav-tabs { display: flex; gap: 4px; margin-bottom: 24px; background: var(--surface); border: 1px solid var(--border); padding: 4px; }
+  .nav-tab { flex: 1; padding: 10px; background: transparent; border: none; color: var(--text-dim); font-family: var(--font-display); font-size: 13px; cursor: pointer; transition: all 0.2s; font-weight: 700; }
+  .nav-tab.active { background: var(--accent); color: var(--bg); }
+  .nav-tab:hover:not(.active) { color: var(--text); background: var(--surface2); }
+
+  /* Level / Filter bar */
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; align-items: center; }
+  .filter-bar label { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); letter-spacing: 0.1em; margin-right: 4px; }
+  .level-btn { padding: 6px 14px; border: 1px solid var(--border); background: transparent; color: var(--text-dim); font-family: var(--font-mono); font-size: 11px; cursor: pointer; transition: all 0.2s; letter-spacing: 0.05em; }
+  .level-btn.active-level { border-color: var(--accent); color: var(--accent); background: rgba(232,197,71,0.1); }
+  .level-btn[data-level="beginner"].active-level { border-color: var(--accent2); color: var(--accent2); background: rgba(79,227,160,0.1); }
+  .level-btn[data-level="intermediate"].active-level { border-color: var(--accent); color: var(--accent); background: rgba(232,197,71,0.1); }
+  .level-btn[data-level="advanced"].active-level { border-color: var(--accent3); color: var(--accent3); background: rgba(240,96,96,0.1); }
+  .btn-weak-mode {
+    padding: 6px 14px; border: 1px solid var(--border); background: transparent;
+    color: var(--text-dim); font-family: var(--font-mono); font-size: 11px; cursor: pointer;
+    transition: all 0.2s; letter-spacing: 0.05em; margin-left: auto;
+  }
+  .btn-weak-mode.active { border-color: var(--accent3); color: var(--accent3); background: rgba(240,96,96,0.1); }
+  .btn-weak-mode .weak-count { font-size: 10px; opacity: 0.7; }
+
+  /* Panels */
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* ====== FLASHCARD ====== */
+  .flashcard-nav { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
+  .flashcard-nav button { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 8px 20px; cursor: pointer; font-family: var(--font-mono); font-size: 12px; transition: all 0.2s; }
+  .flashcard-nav button:hover { border-color: var(--accent); color: var(--accent); }
+  .flashcard-nav .counter { margin: 0 auto; }
+  .weak-mode-banner { background: rgba(240,96,96,0.1); border: 1px solid rgba(240,96,96,0.3); color: var(--accent3); font-family: var(--font-mono); font-size: 11px; padding: 8px 14px; margin-bottom: 16px; letter-spacing: 0.1em; display: none; }
+  .weak-mode-banner.show { display: block; }
+
+  .card-container { perspective: 1200px; height: 320px; cursor: pointer; margin-bottom: 20px; position: relative; }
+  .card-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4,0,0.2,1); }
+  .card-container.flipped .card-inner { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute; inset: 0; backface-visibility: hidden;
+    background: var(--surface); border: 1px solid var(--border);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 40px; text-align: center;
+  }
+  .card-front .card-label { font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); letter-spacing: 0.3em; text-transform: uppercase; margin-bottom: 16px; }
+  .card-front .card-term { font-size: clamp(28px, 5vw, 48px); font-weight: 900; color: var(--accent); line-height: 1.2; }
+  .card-front .card-hint { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-top: 20px; letter-spacing: 0.1em; }
+  /* 苦手バッジ */
+  .card-front .weak-badge {
+    position: absolute; top: 16px; left: 16px;
+    font-family: var(--font-mono); font-size: 10px; padding: 3px 8px;
+    background: rgba(240,96,96,0.15); color: var(--accent3); border: 1px solid rgba(240,96,96,0.3);
+    display: none;
+  }
+  .card-front .weak-badge.show { display: block; }
+  .card-back { transform: rotateY(180deg); background: var(--surface2); overflow-y: auto; }
+  .card-back .card-meaning { font-size: 15px; line-height: 1.8; color: var(--text); max-width: 600px; }
+  .card-back .card-example { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-top: 16px; border-left: 3px solid var(--accent2); padding-left: 12px; text-align: left; line-height: 1.7; }
+  .card-back .card-pitfall { font-family: var(--font-mono); font-size: 11px; color: rgba(240,96,96,0.85); margin-top: 12px; border-left: 3px solid var(--accent3); padding-left: 12px; text-align: left; line-height: 1.7; }
+  .card-back .card-pitfall::before { content: '⚠ 落とし穴：'; font-weight: 700; display: block; margin-bottom: 2px; }
+  .card-level-badge { position: absolute; top: 16px; right: 16px; font-family: var(--font-mono); font-size: 10px; padding: 3px 8px; letter-spacing: 0.1em; }
+  .badge-beginner { background: rgba(79,227,160,0.15); color: var(--accent2); border: 1px solid rgba(79,227,160,0.3); }
+  .badge-intermediate { background: rgba(232,197,71,0.15); color: var(--accent); border: 1px solid rgba(232,197,71,0.3); }
+  .badge-advanced { background: rgba(240,96,96,0.15); color: var(--accent3); border: 1px solid rgba(240,96,96,0.3); }
+
+  /* 習得印 */
+  .known-stamp {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: clamp(28px, 6vw, 48px); font-weight: 700; letter-spacing: 0.15em;
+    color: var(--accent2); border: 4px solid var(--accent2); background: rgba(10,10,15,0.72);
+    opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 10;
+  }
+  .known-stamp.show { opacity: 1; pointer-events: auto; animation: stampIn 0.3s cubic-bezier(0.2,0.8,0.3,1.2) forwards; }
+  @keyframes stampIn { from { transform: scale(1.25) rotate(-4deg); opacity: 0; } to { transform: scale(1) rotate(-2deg); opacity: 1; } }
+
+  .card-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .card-actions button { padding: 10px 28px; border: 1px solid var(--border); background: transparent; color: var(--text-dim); font-family: var(--font-mono); font-size: 12px; cursor: pointer; transition: all 0.25s; letter-spacing: 0.1em; }
+  .btn-unknown { border-color: rgba(240,96,96,0.45); color: var(--text-dim); }
+  .btn-unknown:hover { background: rgba(240,96,96,0.1); color: var(--accent3); border-color: var(--accent3); }
+  .btn-known { }
+  .btn-known:hover { background: rgba(79,227,160,0.12); color: var(--accent2); border-color: var(--accent2); }
+  .btn-known.is-known { border-color: var(--accent2); color: var(--accent2); background: rgba(79,227,160,0.15); box-shadow: 0 0 10px rgba(79,227,160,0.25); }
+  .btn-next-manual { padding: 10px 28px; border: 1px solid var(--accent); background: var(--accent); color: var(--bg); font-family: var(--font-mono); font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s; letter-spacing: 0.1em; }
+  .btn-next-manual:hover { background: #f0d060; border-color: #f0d060; }
+  /* 苦手ボタン */
+  .btn-weak { }
+  .btn-weak.is-weak { border-color: var(--accent3); color: var(--accent3); background: rgba(240,96,96,0.1); }
+  .btn-weak:hover { border-color: var(--accent3); color: var(--accent3); }
+
+  /* ====== QUIZ ====== */
+  .quiz-question-box { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); padding: 28px 32px; margin-bottom: 20px; }
+  .quiz-q-num { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); letter-spacing: 0.2em; margin-bottom: 10px; }
+  .quiz-q-text { font-size: 20px; font-weight: 700; line-height: 1.5; color: var(--accent); }
+  .quiz-options { display: grid; gap: 10px; margin-bottom: 20px; }
+  .quiz-option { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 14px 20px; text-align: left; cursor: pointer; font-family: var(--font-display); font-size: 14px; transition: all 0.2s; line-height: 1.5; display: flex; gap: 14px; align-items: flex-start; }
+  .quiz-option:hover:not(:disabled) { border-color: var(--accent); background: var(--surface2); }
+  .quiz-option:disabled { cursor: default; }
+  .quiz-option.correct { border-color: var(--accent2); background: rgba(79,227,160,0.1); color: var(--accent2); }
+  .quiz-option.incorrect { border-color: var(--accent3); background: rgba(240,96,96,0.1); color: var(--accent3); }
+  .opt-label { font-family: var(--font-mono); font-size: 11px; min-width: 20px; color: var(--text-dim); padding-top: 1px; }
+  .quiz-feedback { background: var(--surface2); border: 1px solid var(--border); padding: 16px 20px; margin-bottom: 16px; font-size: 13px; line-height: 1.7; display: none; }
+  .quiz-feedback.show { display: block; animation: fadeIn 0.3s; }
+  /* クイズ習得通知 */
+  .quiz-known-notice { font-family: var(--font-mono); font-size: 11px; color: var(--accent2); margin-top: 8px; letter-spacing: 0.05em; }
+  .quiz-weak-notice { font-family: var(--font-mono); font-size: 11px; color: var(--accent3); margin-top: 8px; letter-spacing: 0.05em; }
+  .quiz-next-btn { background: var(--accent); color: var(--bg); border: none; padding: 12px 32px; font-family: var(--font-display); font-weight: 700; font-size: 14px; cursor: pointer; transition: all 0.2s; letter-spacing: 0.05em; display: none; }
+  .quiz-next-btn.show { display: inline-block; }
+  .quiz-next-btn:hover { background: #f0d060; }
+  .quiz-result { text-align: center; padding: 60px 40px; background: var(--surface); border: 1px solid var(--border); display: none; }
+  .quiz-result.show { display: block; animation: fadeIn 0.4s; }
+  .result-score { font-size: 80px; font-weight: 900; color: var(--accent); font-family: var(--font-mono); line-height: 1; }
+  .result-label { font-size: 14px; color: var(--text-dim); margin: 8px 0 24px; font-family: var(--font-mono); letter-spacing: 0.2em; }
+  .result-msg { font-size: 18px; margin-bottom: 8px; }
+  .result-sub { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); margin-bottom: 24px; line-height: 1.8; }
+  .result-restart { background: var(--accent); color: var(--bg); border: none; padding: 12px 32px; font-family: var(--font-display); font-weight: 700; font-size: 14px; cursor: pointer; }
+
+  /* ====== GLOSSARY ====== */
+  .search-box { background: var(--surface); border: 1px solid var(--border); padding: 12px 16px; display: flex; gap: 10px; align-items: center; margin-bottom: 20px; }
+  .search-box input { background: transparent; border: none; color: var(--text); font-family: var(--font-display); font-size: 16px; flex: 1; outline: none; }
+  .search-box input::placeholder { color: var(--text-dim); }
+  .search-icon { color: var(--text-dim); font-size: 18px; }
+  .glossary-list { display: grid; gap: 10px; }
+  .glossary-item { background: var(--surface); border: 1px solid var(--border); padding: 16px 20px; cursor: pointer; transition: all 0.2s; }
+  .glossary-item:hover { border-color: var(--accent); }
+  .glossary-item.is-weak { border-left: 3px solid var(--accent3); }
+  .glossary-item-header { display: flex; align-items: center; gap: 12px; }
+  .glossary-term { font-size: 18px; font-weight: 700; color: var(--accent); }
+  .glossary-body { font-size: 13px; color: var(--text-dim); margin-top: 10px; line-height: 1.7; display: none; border-top: 1px solid var(--border); padding-top: 10px; }
+  .glossary-item.open .glossary-body { display: block; }
+  .glossary-example { font-family: var(--font-mono); font-size: 11px; color: rgba(79,227,160,0.7); margin-top: 8px; border-left: 2px solid var(--accent2); padding-left: 10px; line-height: 1.7; }
+  .glossary-pitfall { font-family: var(--font-mono); font-size: 11px; color: rgba(240,96,96,0.8); margin-top: 8px; border-left: 2px solid var(--accent3); padding-left: 10px; line-height: 1.7; }
+  .glossary-pitfall::before { content: '⚠ 落とし穴：'; font-weight: 700; }
+  .no-results { text-align: center; padding: 40px; color: var(--text-dim); font-family: var(--font-mono); }
+
+  /* Progress bar */
+  .progress-track { background: var(--surface); border: 1px solid var(--border); height: 4px; margin-bottom: 20px; }
+  .progress-fill { height: 100%; background: var(--accent); transition: width 0.4s ease; }
+
+  @media (max-width: 600px) {
+    .flashcard-nav { flex-wrap: wrap; }
+    .card-actions { flex-wrap: wrap; }
+    .filter-bar { gap: 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>株式投資 用語マスター</h1>
+    <p>Stock Terms Learning App</p>
+  </header>
+
+  <div class="stats-bar">
+    <div class="stat-box">TOTAL<span id="stat-total">0</span></div>
+    <div class="stat-box">習得済み<span id="stat-known">0</span><button class="btn-reset-known" onclick="resetKnown()">↺ リセット</button></div>
+    <div class="stat-box weak-box">苦手<span id="stat-weak">0</span></div>
+    <div class="stat-box">正答率<span id="stat-quiz">—</span><button class="btn-reset-known" onclick="resetQuizStats()">↺ リセット</button></div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab(event,'flashcard')">フラッシュカード</button>
+    <button class="nav-tab" onclick="switchTab(event,'quiz')">クイズ</button>
+    <button class="nav-tab" onclick="switchTab(event,'glossary')">用語集</button>
+  </div>
+
+  <!-- FLASHCARD -->
+  <div id="panel-flashcard" class="panel active">
+    <div class="filter-bar">
+      <label>LEVEL:</label>
+      <button class="level-btn active-level" data-level="all" onclick="setLevel('all',this)">ALL</button>
+      <button class="level-btn" data-level="beginner" onclick="setLevel('beginner',this)">初級</button>
+      <button class="level-btn" data-level="intermediate" onclick="setLevel('intermediate',this)">中級</button>
+      <button class="level-btn" data-level="advanced" onclick="setLevel('advanced',this)">上級</button>
+      <button class="btn-weak-mode" id="btn-weak-mode" onclick="toggleWeakMode()">⚑ 苦手のみ <span class="weak-count" id="weak-count-btn"></span></button>
+    </div>
+    <div class="weak-mode-banner" id="weak-mode-banner">⚑ 苦手用語 復習モード</div>
+    <div class="progress-track"><div class="progress-fill" id="fc-progress"></div></div>
+    <div class="flashcard-nav">
+      <button onclick="prevCard()">← 前へ</button>
+      <span class="counter" id="fc-counter">1 / 1</span>
+      <button onclick="nextCard()">次へ →</button>
+      <button onclick="shuffleCards()" style="margin-left:auto">シャッフル</button>
+    </div>
+    <div class="card-container" id="flashcard" onclick="flipCard()">
+      <div class="card-inner">
+        <div class="card-face card-front">
+          <span class="card-level-badge" id="fc-badge"></span>
+          <span class="weak-badge" id="fc-weak-badge">⚑ 苦手</span>
+          <div class="card-label">用語</div>
+          <div class="card-term" id="fc-term">—</div>
+          <div class="card-hint">クリックして意味を確認</div>
+        </div>
+        <div class="card-face card-back">
+          <span class="card-level-badge" id="fc-badge-back"></span>
+          <div class="card-meaning" id="fc-meaning">—</div>
+          <div class="card-example" id="fc-example"></div>
+          <div class="card-pitfall" id="fc-pitfall"></div>
+        </div>
+      </div>
+      <div class="known-stamp" id="known-stamp">習得済み</div>
+    </div>
+    <div class="card-actions">
+      <button class="btn-unknown" onclick="markCard(false)">もう一度</button>
+      <button class="btn-weak" id="btn-weak" onclick="toggleWeak()">⚑ 苦手</button>
+      <button class="btn-known" id="btn-known" onclick="markCard(true)">習得</button>
+      <button class="btn-next-manual" id="btn-next-manual" onclick="nextCard()" style="display:none">次へ →</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="panel-quiz" class="panel">
+    <div class="filter-bar" style="margin-bottom:16px;">
+      <label>LEVEL:</label>
+      <button class="level-btn active-level" data-level="all" data-ctx="quiz" onclick="setQuizLevel('all',this)">ALL</button>
+      <button class="level-btn" data-level="beginner" data-ctx="quiz" onclick="setQuizLevel('beginner',this)">初級</button>
+      <button class="level-btn" data-level="intermediate" data-ctx="quiz" onclick="setQuizLevel('intermediate',this)">中級</button>
+      <button class="level-btn" data-level="advanced" data-ctx="quiz" onclick="setQuizLevel('advanced',this)">上級</button>
+      <button class="btn-weak-mode" id="btn-quiz-weak" onclick="toggleQuizWeakMode()" style="margin-left:auto">⚑ 苦手のみ</button>
+    </div>
+    <div id="quiz-main">
+      <div class="progress-track"><div class="progress-fill" id="quiz-progress"></div></div>
+      <div class="quiz-question-box">
+        <div class="quiz-q-num" id="quiz-num">Q 1 / 10</div>
+        <div class="quiz-q-text" id="quiz-question">—</div>
+      </div>
+      <div class="quiz-options" id="quiz-options"></div>
+      <div class="quiz-feedback" id="quiz-feedback"></div>
+      <button class="quiz-next-btn" id="quiz-next-btn" onclick="nextQuestion()">次の問題 →</button>
+    </div>
+    <div class="quiz-result" id="quiz-result">
+      <div class="result-score" id="result-score">0/0</div>
+      <div class="result-label">SCORE</div>
+      <div class="result-msg" id="result-msg"></div>
+      <div class="result-sub" id="result-sub"></div>
+      <button class="result-restart" onclick="restartQuiz()">もう一度挑戦</button>
+    </div>
+  </div>
+
+  <!-- GLOSSARY -->
+  <div id="panel-glossary" class="panel">
+    <div class="filter-bar">
+      <label>LEVEL:</label>
+      <button class="level-btn active-level" data-level="all" data-ctx="glossary" onclick="setGlossaryLevel('all',this)">ALL</button>
+      <button class="level-btn" data-level="beginner" data-ctx="glossary" onclick="setGlossaryLevel('beginner',this)">初級</button>
+      <button class="level-btn" data-level="intermediate" data-ctx="glossary" onclick="setGlossaryLevel('intermediate',this)">中級</button>
+      <button class="level-btn" data-level="advanced" data-ctx="glossary" onclick="setGlossaryLevel('advanced',this)">上級</button>
+      <button class="btn-weak-mode" id="btn-glossary-weak" onclick="toggleGlossaryWeak()" style="margin-left:auto">⚑ 苦手のみ</button>
+    </div>
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="用語を検索..." oninput="filterGlossary()">
+    </div>
+    <div class="glossary-list" id="glossary-list"></div>
+  </div>
+</div>
+
+<!-- リセット確認ダイアログ -->
+<div id="reset-confirm-box" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1000;align-items:center;justify-content:center;">
+  <div style="background:#1a1a26;border:1px solid #2a2a3a;padding:32px 28px;max-width:320px;width:90%;text-align:center;font-family:'Noto Serif JP',serif;">
+    <div style="font-size:15px;margin-bottom:20px;line-height:1.7;color:#e8e8f0;">習得済みをすべて<br>リセットしますか？</div>
+    <div style="display:flex;gap:12px;justify-content:center;">
+      <button onclick="resetKnownConfirm(false)" style="flex:1;padding:10px;background:transparent;border:1px solid #2a2a3a;color:#888899;font-family:'Space Mono',monospace;font-size:12px;cursor:pointer;">キャンセル</button>
+      <button onclick="resetKnownConfirm(true)" style="flex:1;padding:10px;background:transparent;border:1px solid rgba(240,96,96,0.6);color:#f06060;font-family:'Space Mono',monospace;font-size:12px;cursor:pointer;">リセット</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// TERMS DATA（80語）
+// ============================================================
+const TERMS = [
+  // ===== 初級 =====
+  { term: '株式', level: 'beginner', category: '基礎', meaning: '企業が資金調達のために発行する所有権の証明書。株主は企業の一部オーナーとなり、配当や値上がり益を得る権利を持つ。', example: '例：トヨタ自動車の株を100株購入した。', pitfall: '株式を「預金の代わり」と思うのはNG。元本保証はなく、企業が倒産すれば価値がゼロになる可能性がある。' },
+  { term: '配当', level: 'beginner', category: '基礎', meaning: '企業が利益の一部を株主に分配すること。年1〜2回支払われることが多く、株式投資の収益源のひとつ。', example: '例：1株あたり50円の配当を受け取った。', pitfall: '配当利回りが高い株が必ずしも「お得」とは限らない。業績悪化で減配・無配になるリスクも常に存在する。' },
+  { term: '株価', level: 'beginner', category: '基礎', meaning: '市場において株式が売買される価格。需給バランスや企業業績、経済情勢などによって変動する。', example: '例：今日の終値は2,500円だった。', pitfall: '株価が安い＝割安ではない。1株100円の株が1株10,000円の株より「安い」とは言えず、時価総額で比較するのが正しい。' },
+  { term: '時価総額', level: 'beginner', category: '基礎', meaning: '株価 × 発行済み株式数で計算される企業の市場価値。企業規模を比較する指標として使われる。', example: '例：時価総額10兆円を超える大型株。', pitfall: '時価総額だけでは企業の実力は測れない。負債を含む「企業価値（EV）」も見ること。' },
+  { term: '東証プライム', level: 'beginner', category: '市場制度', meaning: '東京証券取引所の最上位市場区分。流動性・ガバナンス要件が厳しく、主要大企業が上場している。', example: '例：この企業はプライム市場に上場している。', pitfall: 'プライム上場＝優良企業ではない。上場基準を満たしているだけで、投資対象として優れているかどうかは別の話。' },
+  { term: '指値注文', level: 'beginner', category: '注文', meaning: '売買したい価格を指定して注文する方法。指定価格以上（売り）または以下（買い）でのみ約定する。', example: '例：1,000円の指値で買い注文を入れた。', pitfall: '指値注文は約定しないケースがある。株価が指定価格に届かない場合、いつまでも注文が残り続けて機会損失になることも。' },
+  { term: '成行注文', level: 'beginner', category: '注文', meaning: '価格を指定せず、現在の市場価格で即時約定させる注文方法。確実に売買できるが価格は保証されない。', example: '例：急いで売りたいので成行注文にした。', pitfall: 'ボラティリティが高い時の成行注文は危険。思わぬ価格（スリッページ）で約定し、想定外の損失になることがある。' },
+  { term: 'PER', level: 'beginner', category: 'バリュエーション', meaning: '株価収益率。株価 ÷ 1株あたり利益（EPS）で算出。同業種内での割安・割高の判断に使われる。数値が低いほど割安とされる。', example: '例：PER15倍は業界平均と同水準。', pitfall: 'PERが低い＝買いではない。赤字企業はPERを計算できず、赤字転落予測があると低PERでも危険。必ず同業種と比較すること。' },
+  { term: 'PBR', level: 'beginner', category: 'バリュエーション', meaning: '株価純資産倍率。株価 ÷ 1株あたり純資産で算出。1倍未満は理論上「解散価値以下」で割安とされる。', example: '例：PBR0.8倍の割安株を発見した。', pitfall: 'PBR1倍以下でも株価が上がるとは限らない。収益を生まない企業は純資産が目減りし続けるため、低PBRのまま低迷し続けるケースが多い。' },
+  { term: '日経平均株価', level: 'beginner', category: '指数', meaning: '東証プライム上場の代表的な225銘柄の株価平均。日本株市場全体の動向を示す代表的な指数。', example: '例：今日の日経平均は100円高の38,000円だった。', pitfall: '日経平均は「平均」ではなく「修正平均」。値嵩株の影響を過大に受けるため、市場全体の動きを正確に反映しない場合がある。' },
+  { term: 'ETF', level: 'beginner', category: '市場制度', meaning: '上場投資信託。日経平均やS&P500などの指数に連動する投資信託で、株式と同様に市場で売買できる。', example: '例：日経225連動ETFを積立購入している。', pitfall: '信託報酬（コスト）が商品によって大きく異なる。低コストのETFを選ぶことが長期投資では非常に重要。' },
+  { term: 'IPO', level: 'beginner', category: '市場制度', meaning: '新規株式公開。未上場企業が初めて株式市場に上場すること。公募価格で抽選購入できる機会がある。', example: '例：人気IPOの抽選に申し込んだ。', pitfall: 'IPO＝必ず儲かるわけではない。上場後に公募価格を大きく下回るケースも多く、特に市況が悪い時期は要注意。' },
+  { term: '株式分割', level: 'beginner', category: '市場制度', meaning: '1株を複数株に分割すること。株価が下がり購入しやすくなるが、時価総額は変わらない。', example: '例：1株を5株に分割し、株価が5分の1になった。', pitfall: '株式分割で株数が増えても実質的な価値は変わらない。「安くなった」と飛びつくのは危険。' },
+  { term: '含み益', level: 'beginner', category: '基礎', meaning: '保有株が買値より値上がりしているが、まだ売却していない状態の利益。未実現利益ともいう。', example: '例：10万円で買った株が15万円になり、5万円の含み益が出た。', pitfall: '含み益は確定するまで「紙の上の利益」。相場急変で一瞬で消えることがある。利確のタイミングが重要。' },
+  { term: '含み損', level: 'beginner', category: '基礎', meaning: '保有株が買値より値下がりしているが、まだ売却していない状態の損失。未実現損失ともいう。', example: '例：含み損が20%を超えたので損切りを検討した。', pitfall: '含み損を放置して「いつか戻る」と塩漬けにするのが個人投資家の最大の失敗パターン。損切りルールを事前に決めておくこと。' },
+  { term: '信用取引', level: 'beginner', category: '取引手法', meaning: '証券会社にお金や株を担保として預け、資金や株を借りて売買する取引。現物取引の最大約3.3倍のレバレッジが利用できる。', example: '例：信用買いで手持ちの3倍のポジションを持った。', pitfall: 'レバレッジは利益も損失も拡大する。追証（追加証拠金）が発生すると強制決済される。初心者には非常に危険。' },
+
+  // ===== 中級 =====
+  { term: 'ROE', level: 'intermediate', category: '財務指標', meaning: '自己資本利益率。当期純利益 ÷ 自己資本 × 100。株主から見た資本効率を表し、8%以上が一般的な目安。', example: '例：ROE20%超の高収益企業。', pitfall: '自社株買いや借入増加でROEを人為的に高くできる。高ROEでも財務レバレッジが極端に高い場合は危険信号。ROICも合わせて確認を。' },
+  { term: 'ROA', level: 'intermediate', category: '財務指標', meaning: '総資産利益率。当期純利益 ÷ 総資産 × 100。企業が保有する全資産をどれだけ効率よく使って利益を出しているかを示す。', example: '例：ROA5%以上は優良企業の目安。', pitfall: 'ROAは業種によって基準が大きく異なる。資産が少ない軽量ビジネスでは高くなりやすく、製造業など資産集約型では低くなりやすい。' },
+  { term: 'ROIC', level: 'intermediate', category: '財務指標', meaning: '投下資本利益率。税引後営業利益 ÷ 投下資本 × 100。本業に投じた資本でどれだけ稼いでいるかを示す。WACCと比較して価値創造を判断する。', example: '例：ROICがWACCを上回っていれば価値を創造している。', pitfall: 'ROICの計算には投下資本の定義の違いがあり、企業間比較には注意が必要。' },
+  { term: 'EPS', level: 'intermediate', category: '財務指標', meaning: '1株当たり純利益。当期純利益 ÷ 発行済み株式数で算出。EPSの成長が株価上昇の基本ドライバー。', example: '例：EPSが前年比30%増の好業績。', pitfall: '一時的な資産売却益でEPSが急増することがある。「本業の稼ぎ」かどうかを確認するため、営業利益ベースでも確認すること。' },
+  { term: 'フリーキャッシュフロー', level: 'intermediate', category: '財務指標', meaning: '営業キャッシュフローから設備投資を差し引いた企業が自由に使えるお金。配当・自社株買い・M&Aの源泉となる。', example: '例：FCFが潤沢な企業は株主還元が期待できる。', pitfall: '見かけのFCFが大きくても、設備投資を意図的に削っているだけの場合は将来の競争力が低下する。投資水準も合わせて確認が必要。' },
+  { term: '自己資本比率', level: 'intermediate', category: '財務指標', meaning: '総資産に占める自己資本の割合。数値が高いほど財務が安全で借金が少ないことを示す。一般的に40%以上が安全とされる。', example: '例：自己資本比率70%の無借金経営企業。', pitfall: '自己資本比率が高すぎる場合、レバレッジを使わず非効率な経営をしている可能性もある。高すぎず低すぎずが理想。' },
+  { term: 'テクニカル分析', level: 'intermediate', category: '分析手法', meaning: '過去の株価・出来高などのチャートデータから将来の値動きを予測する分析手法。移動平均線やRSIなどを使う。', example: '例：200日移動平均線をゴールデンクロスした。', pitfall: 'テクニカルシグナルは「ダマシ」も頻発する。単独で使わず複数の指標を組み合わせること。' },
+  { term: 'ファンダメンタル分析', level: 'intermediate', category: '分析手法', meaning: '企業の財務情報・業績・成長性などを分析して本質的価値を算出する手法。長期投資の基本アプローチ。', example: '例：財務諸表を精読してファンダメンタル分析を行った。', pitfall: '割安と判断しても、それが市場に認識されるまでに何年もかかることがある。触媒（カタリスト）の有無も重要。' },
+  { term: '移動平均線', level: 'intermediate', category: 'テクニカル', meaning: '一定期間の株価平均を繋いだ線。25日線や200日線が広く使われ、トレンドの方向性や転換点を判断する。', example: '例：株価が25日移動平均線を上抜けた。', pitfall: '移動平均線は「遅行指標」。トレンド転換を確認できる頃には、すでに大きく動いた後であることが多い。' },
+  { term: 'ゴールデンクロス', level: 'intermediate', category: 'テクニカル', meaning: '短期移動平均線が長期移動平均線を下から上に突き抜けること。買いシグナルとして注目される。', example: '例：25日線が75日線をゴールデンクロスした。', pitfall: 'ゴールデンクロスは確認した時点でかなり上昇済みのケースが多い。出来高の増加を伴っているか確認を。' },
+  { term: 'デッドクロス', level: 'intermediate', category: 'テクニカル', meaning: '短期移動平均線が長期移動平均線を上から下に突き抜けること。売りシグナルとして注目される。', example: '例：デッドクロスで手仕舞いを決断した。', pitfall: 'デッドクロス後に反発するケースも多い。強いトレンドが出ている時にのみ有効。' },
+  { term: 'RSI', level: 'intermediate', category: 'テクニカル', meaning: '相対力指数。0〜100の範囲で示され、70以上で買われすぎ、30以下で売られすぎを示すオシレーター系指標。', example: '例：RSIが30を下回り売られすぎシグナルが点灯した。', pitfall: 'RSIが30以下でも強いトレンド中はさらに下げることがある。単独で使わずトレンド系指標と組み合わせること。' },
+  { term: 'MACD', level: 'intermediate', category: 'テクニカル', meaning: '移動平均収束拡散法。短期と長期のEMA（指数移動平均）の差を使ったトレンド系指標。シグナル線とのクロスで売買判断する。', example: '例：MACDがシグナル線を上抜けて買いシグナル。', pitfall: 'MACDはトレンドのある相場では機能するが、横ばい相場では誤シグナルが多くなる。' },
+  { term: 'ボリンジャーバンド', level: 'intermediate', category: 'テクニカル', meaning: '移動平均線を中心に、標準偏差×2の幅でバンドを描いた指標。株価がバンド内に収まる確率は約95%とされる。', example: '例：株価がボリンジャーバンドの-2σに触れ反発した。', pitfall: 'バンドの外にブレイクアウトした時が強いトレンドの始まりであることも多い。バンドタッチ＝逆張りと単純化するのは危険。' },
+  { term: '出来高', level: 'intermediate', category: 'テクニカル', meaning: '一定期間内に売買が成立した株式の数量。値動きの信頼性を測る指標で、高出来高を伴う動きは信頼性が高い。', example: '例：急騰時に出来高が平常の5倍に膨らんだ。', pitfall: '出来高急増が必ずしも良い兆候とは限らない。天井圏での大商いは大口投資家が売り抜けているサインである場合も多い。' },
+  { term: 'NISA', level: 'intermediate', category: '税制', meaning: '少額投資非課税制度。年間投資枠内の運用益・配当が非課税となる制度。2024年から新NISAとして大幅拡充。', example: '例：つみたてNISAで毎月3万円積立中。', pitfall: 'NISA口座で損失が出ても他の口座の利益と損益通算できない。通常口座なら損益通算で税金が減るケースもある。' },
+  { term: '損切り', level: 'intermediate', category: 'リスク管理', meaning: '含み損が出ている株式を売却して損失を確定させること。損失拡大を防ぐリスク管理の基本的な手法。', example: '例：-10%のルールで損切りを実行した。', pitfall: '「損切りできない」のは人間の損失回避バイアスの典型。損切りはルールを事前に決めて機械的に実行することが重要。' },
+  { term: 'ドルコスト平均法', level: 'intermediate', category: 'リスク管理', meaning: '一定金額を定期的に買い続ける投資手法。価格が高い時は少なく、安い時は多く買えるため平均取得単価を下げる効果がある。', example: '例：毎月3万円を積立購入してドルコスト平均法を実践。', pitfall: '下落相場でも機械的に買い続けるため精神的に辛い局面がある。また急上昇相場では一括投資に劣ることもある。' },
+  { term: 'ポートフォリオ', level: 'intermediate', category: 'リスク管理', meaning: '保有する金融資産の組み合わせ全体。リスクを分散するために複数の銘柄・資産クラスに投資を分散させること。', example: '例：株式70%・債券30%のポートフォリオを構築した。', pitfall: '分散しすぎると市場平均に近づくだけで、コストの高いアクティブ投資の意味がなくなる。適度な集中も重要。' },
+  { term: 'ベンチマーク', level: 'intermediate', category: '指数', meaning: '投資成績の比較対象となる基準指数。日本株なら日経平均やTOPIX、米国株ならS&P500などが代表的。', example: '例：このファンドはベンチマークのTOPIXを上回っている。', pitfall: 'ベンチマークを上回り続けるファンドは長期的に見ると非常に少ない。コストを考えるとインデックス投資が合理的な場合が多い。' },
+  { term: 'TOPIX', level: 'intermediate', category: '指数', meaning: '東証株価指数。東証プライム市場の全銘柄の時価総額を指数化したもの。日経平均より広範な市場動向を示す。', example: '例：TOPIXは2,700ポイントを超えた。', pitfall: '時価総額加重のため大型株の影響が大きい。小型株や新興企業の動向は反映されにくい。' },
+
+  // ===== 上級 =====
+  { term: 'DCF法', level: 'advanced', category: 'バリュエーション', meaning: '割引キャッシュフロー法。将来生み出すキャッシュフローを現在価値に割り引いて企業価値を算出する手法。バリュエーションの基本。', example: '例：DCF法で算出した理論株価は3,000円。', pitfall: '割引率（WACC）と成長率の仮定に結果が極端に左右される。前提条件の感度分析が必須。' },
+  { term: 'EV/EBITDA', level: 'advanced', category: 'バリュエーション', meaning: '企業価値（EV）をEBITDA（利払い・税金・減価償却前利益）で割った指標。負債も含めた企業全体の割安・割高を判断するのに使う。', example: '例：EV/EBITDA10倍以下は割安の目安。', pitfall: '設備投資が大きい業種ではEBITDAが実態より高く見えることがある。CapexやFCFも合わせて確認すること。' },
+  { term: 'オプション取引', level: 'advanced', category: 'デリバティブ', meaning: '原資産を将来の特定日時に特定価格で売買する権利（コール/プット）を取引すること。レバレッジ効果が高くリスクも大きい。', example: '例：コールオプションを買って上昇相場に備えた。', pitfall: '「時間的価値の減少（タイム・ディケイ）」と戦い続ける。方向が合っていても時間切れで損失になることがある。' },
+  { term: '空売り', level: 'advanced', category: '取引手法', meaning: '株式を借りて売却し、後で安値で買い戻して返却することで下落局面でも利益を得る手法。ショートとも呼ぶ。', example: '例：業績悪化を見越して空売りを仕掛けた。', pitfall: '空売りは理論上の損失が無限大。株価は0にしかなれないが上昇に天井はない。ショートスクイーズに巻き込まれると壊滅的損失になる。' },
+  { term: 'ヘッジング', level: 'advanced', category: 'リスク管理', meaning: 'リスクを相殺するために反対ポジションを持つこと。先物・オプション・外貨ヘッジなど様々な手法がある。', example: '例：為替リスクをFXでヘッジした。', pitfall: 'ヘッジにはコストがかかる。完全ヘッジは利益機会も完全に失う。ヘッジ効率（コスト対効果）を常に意識すること。' },
+  { term: 'アービトラージ', level: 'advanced', category: '取引手法', meaning: '市場間の価格差を利用してリスクなしに利益を得る取引。現物と先物の裁定取引などが代表例。', example: '例：ETFと構成銘柄の価格差を利用したアービトラージ。', pitfall: '個人投資家がアービトラージで安定収益を得るのはほぼ不可能。多くの機会はHFTアルゴリズムに瞬時に刈り取られる。' },
+  { term: 'WACC', level: 'advanced', category: 'バリュエーション', meaning: '加重平均資本コスト。企業が資金調達にかかるコストの平均値。DCF分析での割引率として使われる。', example: '例：WACCが8%のため、この投資は見合わない。', pitfall: 'WACCは計算に多くの仮定が含まれる。「精密に計算された」ように見えて実はかなりのブレ幅がある。過信は禁物。' },
+  { term: 'ショートスクイーズ', level: 'advanced', category: '市場現象', meaning: '空売りの多い銘柄が急騰し、空売り勢が損失覚悟で買い戻すことでさらに株価が上昇する現象。', example: '例：ゲームストック株のショートスクイーズが話題になった。', pitfall: 'ショートスクイーズに便乗する「買い」も非常に危険。短期急騰後は急落することがほとんど。' },
+  { term: 'セクターローテーション', level: 'advanced', category: '市場現象', meaning: '景気サイクルや金利環境に応じて、資金が特定のセクターから別のセクターへ移動する市場現象。', example: '例：金利上昇局面で金融セクターへの資金ローテーション。', pitfall: 'ローテーションを後追いすると常に一歩遅れる。どのフェーズかを事前に読み先回りする戦略が必要。' },
+  { term: 'アルファ', level: 'advanced', category: 'パフォーマンス', meaning: 'ベンチマーク（市場平均）を上回る超過収益率。投資家や運用者のスキルによる付加価値を示す指標。', example: '例：このファンドは年率+5%のアルファを生み出した。', pitfall: '短期のアルファは運である可能性が高い。統計的に有意なアルファを証明するには10年以上のトラックレコードが必要とも言われる。' },
+  { term: 'ベータ', level: 'advanced', category: 'パフォーマンス', meaning: '市場全体の動きに対する個別株の感応度。β=1が市場と同じ動き、1超は市場より大きく変動することを示す。', example: '例：β=1.5の銘柄は市場が10%動くと15%変動する。', pitfall: 'βは過去データから計算されるため将来のリスクを正確に反映しない。市場暴落時には低βでも急落する「相関の崩壊」が起きることがある。' },
+  { term: 'ブラックショールズモデル', level: 'advanced', category: 'デリバティブ', meaning: 'オプションの理論価格を算出する数理モデル。原資産価格・行使価格・満期・ボラティリティ・金利から価格を導く。', example: '例：ブラックショールズモデルでコールオプションの理論値を計算した。', pitfall: 'このモデルは「市場はランダムウォーク」「ボラティリティは一定」という非現実的な仮定に基づく。実際の価格とは乖離することがある。' },
+  { term: 'インプライドボラティリティ', level: 'advanced', category: 'デリバティブ', meaning: 'オプション市場価格から逆算した「市場が予想する将来の価格変動幅」。恐怖指数VIXはS&P500のIVから算出される。', example: '例：IVが上昇し市場の不安が高まっているシグナルが出た。', pitfall: 'IVが高い時期にオプションを買うと「ボラティリティの売り（Vega損失）」で損失が出やすい。方向が当たっても損をすることがある。' },
+  { term: 'バリュー投資', level: 'advanced', category: '投資手法', meaning: '市場が過小評価している株（本質的価値より安い株）を買い長期保有する投資手法。バフェットが代表的な実践者。', example: '例：PBR0.5倍の割安株をバリュー投資の観点で購入した。', pitfall: 'バリュー株が「割安なまま」放置されるバリュートラップに陥ることがある。割安な理由（構造的な問題等）を必ず分析すること。' },
+  { term: 'グロース投資', level: 'advanced', category: '投資手法', meaning: '売上・利益の高成長が期待される企業の株に投資する手法。PERが高くても将来の成長を見込んで投資する。', example: '例：高成長のSaaS企業をグロース投資で購入した。', pitfall: '成長期待が剥がれると株価が急落しやすい。金利上昇局面では「将来の利益」の現在価値が下がるため特に打撃を受ける。' },
+  { term: 'モメンタム投資', level: 'advanced', category: '投資手法', meaning: '上昇している株はさらに上昇し、下落している株はさらに下落するという傾向を利用した投資手法。', example: '例：52週高値を更新した銘柄をモメンタム投資で購入した。', pitfall: 'トレンド転換時に大きな損失を被るリスクが高い。損切りルールを厳格に設定しないとモメンタムの逆回転で大損する。' },
+  { term: 'リスクパリティ', level: 'advanced', category: 'リスク管理', meaning: '各資産クラスのリスク寄与度が均等になるようにポートフォリオを構築する手法。レバレッジをかけて債券比率を上げることが多い。', example: '例：リスクパリティ戦略で株式・債券・コモディティを組み合わせた。', pitfall: '相関関係が崩れる局面（株と債券が同時下落など）では期待通りのリスク分散が機能しないことがある。' },
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let currentLevel = 'all';
+let quizLevel = 'all';
+let glossaryLevel = 'all';
+let filteredTerms = [...TERMS];
+let fcIndex = 0;
+let knownSet = new Set();
+let weakSet = new Set();
+let quizCorrectCount = new Map(); // term -> 連続正解数
+let quizWeakMode = false;
+let glossaryWeakOnly = false;
+let weakModeActive = false;
+let quizQuestions = [];
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+let totalAnswered = 0;
+let totalCorrect = 0;
+let quizSessionKnown = []; // このクイズセッションで習得になった用語
+let quizSessionWeak = [];  // このクイズセッションで苦手になった用語
+
+// ============================================================
+// PERSIST
+// ============================================================
+function saveState() {
+  try {
+    localStorage.setItem('knownTerms', JSON.stringify([...knownSet]));
+    localStorage.setItem('weakTerms', JSON.stringify([...weakSet]));
+    localStorage.setItem('quizCorrectCount', JSON.stringify([...quizCorrectCount]));
+    localStorage.setItem('quizStats', JSON.stringify({ totalAnswered, totalCorrect }));
+  } catch(e) {}
+}
+
+function loadState() {
+  try {
+    knownSet = new Set(JSON.parse(localStorage.getItem('knownTerms') || '[]'));
+    weakSet = new Set(JSON.parse(localStorage.getItem('weakTerms') || '[]'));
+    quizCorrectCount = new Map(JSON.parse(localStorage.getItem('quizCorrectCount') || '[]'));
+    const s = JSON.parse(localStorage.getItem('quizStats') || '{}');
+    totalAnswered = s.totalAnswered || 0;
+    totalCorrect = s.totalCorrect || 0;
+  } catch(e) {}
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function badgeClass(level) {
+  return level === 'beginner' ? 'badge-beginner' : level === 'intermediate' ? 'badge-intermediate' : 'badge-advanced';
+}
+function badgeLabel(level) {
+  return level === 'beginner' ? '初級' : level === 'intermediate' ? '中級' : '上級';
+}
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+function getFilteredTerms() {
+  let base = currentLevel === 'all' ? TERMS : TERMS.filter(t => t.level === currentLevel);
+  if (weakModeActive) base = base.filter(t => weakSet.has(t.term));
+  return base;
+}
+
+function updateStats() {
+  document.getElementById('stat-total').textContent = TERMS.length;
+  const knownInLevel = filteredTerms.filter(t => knownSet.has(t.term)).length;
+  document.getElementById('stat-known').textContent = knownInLevel;
+  document.getElementById('stat-weak').textContent = weakSet.size;
+  document.getElementById('weak-count-btn').textContent = weakSet.size > 0 ? `(${weakSet.size})` : '';
+  const pct = totalAnswered ? Math.round(totalCorrect / totalAnswered * 100) : 0;
+  document.getElementById('stat-quiz').textContent = totalAnswered ? (pct + '%') : '—';
+}
+
+// ============================================================
+// TAB
+// ============================================================
+function switchTab(e, tab) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  e.currentTarget.classList.add('active');
+  if (tab === 'quiz') initQuiz();
+  if (tab === 'glossary') renderGlossary();
+}
+
+// ============================================================
+// LEVEL FILTER
+// ============================================================
+function setLevel(level, btn) {
+  currentLevel = level;
+  document.querySelectorAll('#panel-flashcard .level-btn').forEach(b => b.classList.remove('active-level'));
+  btn.classList.add('active-level');
+  filteredTerms = getFilteredTerms();
+  fcIndex = 0;
+  updateStats();
+  updateFlashcard();
+}
+
+function setQuizLevel(level, btn) {
+  quizLevel = level;
+  document.querySelectorAll('#panel-quiz .level-btn').forEach(b => b.classList.remove('active-level'));
+  btn.classList.add('active-level');
+  initQuiz();
+}
+
+function setGlossaryLevel(level, btn) {
+  glossaryLevel = level;
+  document.querySelectorAll('#panel-glossary .level-btn').forEach(b => b.classList.remove('active-level'));
+  btn.classList.add('active-level');
+  renderGlossary();
+}
+
+// ============================================================
+// WEAK MODE（フラッシュカード）
+// ============================================================
+function toggleWeakMode() {
+  if (weakSet.size === 0 && !weakModeActive) {
+    showToast('苦手用語がまだありません');
+    return;
+  }
+  weakModeActive = !weakModeActive;
+  document.getElementById('btn-weak-mode').classList.toggle('active', weakModeActive);
+  document.getElementById('weak-mode-banner').classList.toggle('show', weakModeActive);
+  filteredTerms = getFilteredTerms();
+  fcIndex = 0;
+  updateStats();
+  updateFlashcard();
+}
+
+// ============================================================
+// FLASHCARD
+// ============================================================
+function updateFlashcard() {
+  const terms = filteredTerms;
+  if (!terms.length) {
+    document.getElementById('fc-term').textContent = '該当なし';
+    document.getElementById('fc-meaning').textContent = '用語がありません';
+    document.getElementById('fc-counter').textContent = '0 / 0';
+    return;
+  }
+  if (fcIndex >= terms.length) fcIndex = 0;
+  const t = terms[fcIndex];
+  document.getElementById('fc-term').textContent = t.term;
+  document.getElementById('fc-meaning').textContent = t.meaning;
+  document.getElementById('fc-example').textContent = t.example;
+  const pitfallEl = document.getElementById('fc-pitfall');
+  if (t.pitfall) { pitfallEl.textContent = t.pitfall; pitfallEl.style.display = 'block'; }
+  else { pitfallEl.style.display = 'none'; }
+  const badge = badgeClass(t.level);
+  const label = badgeLabel(t.level);
+  document.getElementById('fc-badge').className = 'card-level-badge ' + badge;
+  document.getElementById('fc-badge').textContent = label;
+  document.getElementById('fc-badge-back').className = 'card-level-badge ' + badge;
+  document.getElementById('fc-badge-back').textContent = label;
+  document.getElementById('fc-counter').textContent = (fcIndex + 1) + ' / ' + terms.length;
+  document.getElementById('fc-progress').style.width = ((fcIndex + 1) / terms.length * 100) + '%';
+  document.getElementById('flashcard').classList.remove('flipped');
+  // 習得印・次へボタンをリセット
+  document.getElementById('known-stamp').classList.remove('show');
+  document.getElementById('btn-next-manual').style.display = 'none';
+  // 苦手バッジ
+  const weakBadge = document.getElementById('fc-weak-badge');
+  weakBadge.classList.toggle('show', weakSet.has(t.term));
+  // 苦手ボタン
+  const btnWeak = document.getElementById('btn-weak');
+  btnWeak.classList.toggle('is-weak', weakSet.has(t.term));
+  btnWeak.textContent = weakSet.has(t.term) ? '⚑ 苦手解除' : '⚑ 苦手';
+  // 習得ボタン
+  const btnKnown = document.getElementById('btn-known');
+  if (knownSet.has(t.term)) {
+    btnKnown.classList.add('is-known');
+    btnKnown.textContent = '✓ 習得済み';
+  } else {
+    btnKnown.classList.remove('is-known');
+    btnKnown.textContent = '習得';
+  }
+}
+
+function flipCard() { document.getElementById('flashcard').classList.toggle('flipped'); }
+function prevCard() { filteredTerms = getFilteredTerms(); fcIndex = (fcIndex - 1 + filteredTerms.length) % filteredTerms.length; updateFlashcard(); }
+function nextCard() { filteredTerms = getFilteredTerms(); fcIndex = (fcIndex + 1) % filteredTerms.length; updateFlashcard(); }
+function shuffleCards() { filteredTerms = [...getFilteredTerms()].sort(() => Math.random() - 0.5); fcIndex = 0; updateFlashcard(); }
+
+function markCard(known) {
+  const t = filteredTerms[fcIndex];
+  if (known) knownSet.add(t.term);
+  else knownSet.delete(t.term);
+  saveState();
+  updateStats();
+  const btnKnown = document.getElementById('btn-known');
+  const stamp = document.getElementById('known-stamp');
+  const btnNext = document.getElementById('btn-next-manual');
+  if (knownSet.has(t.term)) {
+    stamp.classList.add('show');
+    btnKnown.classList.add('is-known');
+    btnKnown.textContent = '✓ 習得済み';
+    btnNext.style.display = 'inline-block';
+  } else {
+    stamp.classList.remove('show');
+    btnKnown.classList.remove('is-known');
+    btnKnown.textContent = '習得';
+    btnNext.style.display = 'none';
+  }
+}
+
+function toggleWeak() {
+  const t = filteredTerms[fcIndex];
+  if (weakSet.has(t.term)) weakSet.delete(t.term);
+  else weakSet.add(t.term);
+  saveState();
+  updateStats();
+  const btnWeak = document.getElementById('btn-weak');
+  const weakBadge = document.getElementById('fc-weak-badge');
+  btnWeak.classList.toggle('is-weak', weakSet.has(t.term));
+  btnWeak.textContent = weakSet.has(t.term) ? '⚑ 苦手解除' : '⚑ 苦手';
+  weakBadge.classList.toggle('show', weakSet.has(t.term));
+  if (weakSet.has(t.term)) showToast('苦手に追加しました');
+  else showToast('苦手を解除しました');
+}
+
+// ============================================================
+// RESET
+// ============================================================
+function resetKnown() {
+  document.getElementById('reset-confirm-box').style.display = 'flex';
+}
+function resetKnownConfirm(yes) {
+  document.getElementById('reset-confirm-box').style.display = 'none';
+  if (!yes) return;
+  knownSet.clear();
+  quizCorrectCount.clear();
+  saveState();
+  updateStats();
+  updateFlashcard();
+  showToast('習得をリセットしました');
+}
+
+function resetQuizStats() {
+  totalAnswered = 0;
+  totalCorrect = 0;
+  quizCorrectCount.clear();
+  saveState();
+  updateStats();
+  showToast('正答率をリセットしました');
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1a1a26;border:1px solid #2a2a3a;color:#e8e8f0;font-family:"Space Mono",monospace;font-size:12px;padding:10px 20px;z-index:2000;pointer-events:none;transition:opacity 0.3s;opacity:0;white-space:nowrap;';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.opacity = '0'; }, 1800);
+}
+
+// ============================================================
+// QUIZ
+// ============================================================
+function toggleQuizWeakMode() {
+  if (weakSet.size === 0 && !quizWeakMode) { showToast('苦手用語がまだありません'); return; }
+  quizWeakMode = !quizWeakMode;
+  document.getElementById('btn-quiz-weak').classList.toggle('active', quizWeakMode);
+  initQuiz();
+}
+
+function toggleGlossaryWeak() {
+  if (weakSet.size === 0 && !glossaryWeakOnly) { showToast('苦手用語がまだありません'); return; }
+  glossaryWeakOnly = !glossaryWeakOnly;
+  document.getElementById('btn-glossary-weak').classList.toggle('active', glossaryWeakOnly);
+  renderGlossary();
+}
+
+function initQuiz() {
+  let base = quizLevel === 'all' ? TERMS : TERMS.filter(t => t.level === quizLevel);
+  if (quizWeakMode) base = base.filter(t => weakSet.has(t.term));
+  if (base.length < 2) {
+    document.getElementById('quiz-main').innerHTML = '<div style="text-align:center;padding:60px 20px;color:var(--text-dim);font-family:var(--font-mono);font-size:13px;">このフィルター条件の用語が不足しています</div>';
+    document.getElementById('quiz-result').classList.remove('show');
+    return;
+  }
+  // 苦手を優先的に含める
+  const weakInBase = base.filter(t => weakSet.has(t.term));
+  const others = shuffle(base.filter(t => !weakSet.has(t.term)));
+  const pool = shuffle([...weakInBase, ...others]).slice(0, Math.min(10, base.length));
+
+  quizQuestions = pool.map(t => {
+    const wrong = shuffle(base.filter(x => x.term !== t.term)).slice(0, 3);
+    const options = shuffle([t, ...wrong]);
+    return { term: t.term, correct: t.meaning, pitfall: t.pitfall || '', options };
+  });
+  quizIndex = 0; quizScore = 0; quizAnswered = false;
+  quizSessionKnown = []; quizSessionWeak = [];
+  document.getElementById('quiz-result').classList.remove('show');
+  const qMain = document.getElementById('quiz-main');
+  qMain.innerHTML = `
+    <div class="progress-track"><div class="progress-fill" id="quiz-progress"></div></div>
+    <div class="quiz-question-box">
+      <div class="quiz-q-num" id="quiz-num">Q 1 / 10</div>
+      <div class="quiz-q-text" id="quiz-question">—</div>
+    </div>
+    <div class="quiz-options" id="quiz-options"></div>
+    <div class="quiz-feedback" id="quiz-feedback"></div>
+    <button class="quiz-next-btn" id="quiz-next-btn" onclick="nextQuestion()">次の問題 →</button>
+  `;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (quizIndex >= quizQuestions.length) { showResult(); return; }
+  const q = quizQuestions[quizIndex];
+  quizAnswered = false;
+  document.getElementById('quiz-num').textContent = 'Q ' + (quizIndex + 1) + ' / ' + quizQuestions.length;
+  document.getElementById('quiz-question').textContent = '「' + q.term + '」の正しい説明は？';
+  document.getElementById('quiz-progress').style.width = ((quizIndex + 1) / quizQuestions.length * 100) + '%';
+  const labels = ['A', 'B', 'C', 'D'];
+  document.getElementById('quiz-options').innerHTML = q.options.map((opt, i) =>
+    `<button class="quiz-option" onclick="selectOption(${i})" id="opt-${i}">
+      <span class="opt-label">${labels[i]}</span><span>${opt.meaning}</span>
+    </button>`
+  ).join('');
+  document.getElementById('quiz-feedback').classList.remove('show');
+  document.getElementById('quiz-next-btn').classList.remove('show');
+}
+
+function selectOption(idx) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const q = quizQuestions[quizIndex];
+  const isCorrect = q.options[idx].meaning === q.correct;
+
+  document.querySelectorAll('.quiz-option').forEach((btn, i) => {
+    btn.disabled = true;
+    if (q.options[i].meaning === q.correct) btn.classList.add('correct');
+    else if (i === idx) btn.classList.add('incorrect');
+  });
+
+  // 正解→連続正解カウント更新・習得判定
+  let noticeHTML = '';
+  if (isCorrect) {
+    quizScore++; totalCorrect++;
+    const cnt = (quizCorrectCount.get(q.term) || 0) + 1;
+    quizCorrectCount.set(q.term, cnt);
+    // 2回連続正解で習得
+    if (cnt >= 2 && !knownSet.has(q.term)) {
+      knownSet.add(q.term);
+      quizSessionKnown.push(q.term);
+      noticeHTML += `<div class="quiz-known-notice">✓ 2回正解で「${q.term}」を習得しました！</div>`;
+    }
+    // 苦手だった場合、1回正解で苦手解除
+    if (weakSet.has(q.term)) {
+      weakSet.delete(q.term);
+      quizSessionWeak.push(q.term);
+      noticeHTML += `<div class="quiz-weak-notice">⚑ 「${q.term}」の苦手を解除しました</div>`;
+    }
+  } else {
+    // 不正解→連続正解リセット・苦手タグ自動付与
+    quizCorrectCount.set(q.term, 0);
+    if (!weakSet.has(q.term)) {
+      weakSet.add(q.term);
+      quizSessionWeak.push(q.term);
+      noticeHTML += `<div class="quiz-weak-notice">⚑ 「${q.term}」を苦手に追加しました</div>`;
+    }
+  }
+  totalAnswered++;
+  saveState();
+  updateStats();
+
+  const fb = document.getElementById('quiz-feedback');
+  const pitfallHTML = q.pitfall ? `<div style="margin-top:10px;padding:8px 12px;border-left:3px solid var(--accent3);color:rgba(240,96,96,0.85);font-family:var(--font-mono);font-size:11px;line-height:1.7"><strong>⚠ 落とし穴：</strong>${q.pitfall}</div>` : '';
+  if (isCorrect) {
+    fb.innerHTML = '✅ <strong>正解！</strong> ' + q.correct + pitfallHTML + noticeHTML;
+    fb.style.borderLeft = '4px solid var(--accent2)';
+  } else {
+    fb.innerHTML = '❌ <strong>不正解。</strong> 正答：' + q.correct + pitfallHTML + noticeHTML;
+    fb.style.borderLeft = '4px solid var(--accent3)';
+  }
+  fb.classList.add('show');
+  document.getElementById('quiz-next-btn').classList.add('show');
+}
+
+function nextQuestion() { quizIndex++; renderQuestion(); }
+
+function showResult() {
+  document.getElementById('quiz-progress').style.width = '100%';
+  document.getElementById('quiz-main').style.display = 'none';
+  const r = document.getElementById('quiz-result');
+  r.classList.add('show');
+  document.getElementById('result-score').textContent = quizScore + '/' + quizQuestions.length;
+  const pct = quizScore / quizQuestions.length;
+  const msg = pct === 1 ? '🏆 パーフェクト！' : pct >= 0.8 ? '🎉 優秀です！' : pct >= 0.6 ? '👍 合格ライン' : '📚 復習しよう';
+  document.getElementById('result-msg').textContent = msg;
+  let sub = '';
+  if (quizSessionKnown.length) sub += `✓ 新たに習得：${quizSessionKnown.join('・')}\n`;
+  if (quizSessionWeak.length) sub += `⚑ 苦手に追加：${quizSessionWeak.join('・')}`;
+  document.getElementById('result-sub').textContent = sub;
+}
+
+function restartQuiz() {
+  const qMain = document.getElementById('quiz-main');
+  qMain.style.display = 'block';
+  document.getElementById('quiz-result').classList.remove('show');
+  initQuiz();
+}
+
+// ============================================================
+// GLOSSARY
+// ============================================================
+function renderGlossary(query = '') {
+  let base = glossaryLevel === 'all' ? TERMS : TERMS.filter(t => t.level === glossaryLevel);
+  if (glossaryWeakOnly) base = base.filter(t => weakSet.has(t.term));
+  const q = (query || document.getElementById('search-input').value).trim().toLowerCase();
+  const filtered = q ? base.filter(t => t.term.toLowerCase().includes(q) || t.meaning.toLowerCase().includes(q)) : base;
+  const list = document.getElementById('glossary-list');
+  if (!filtered.length) { list.innerHTML = '<div class="no-results">該当する用語はありません</div>'; return; }
+  list.innerHTML = filtered.map(t => `
+    <div class="glossary-item ${weakSet.has(t.term) ? 'is-weak' : ''}" onclick="toggleGlossary(this)">
+      <div class="glossary-item-header">
+        <span class="glossary-term">${t.term}</span>
+        ${weakSet.has(t.term) ? '<span style="font-family:var(--font-mono);font-size:10px;color:var(--accent3);margin-left:4px;">⚑</span>' : ''}
+        ${knownSet.has(t.term) ? '<span style="font-family:var(--font-mono);font-size:10px;color:var(--accent2);margin-left:4px;">✓</span>' : ''}
+        <span class="card-level-badge ${badgeClass(t.level)}" style="position:static;margin-left:auto">${badgeLabel(t.level)}</span>
+      </div>
+      <div class="glossary-body">
+        ${t.meaning}
+        <div class="glossary-example">${t.example}</div>
+        ${t.pitfall ? `<div class="glossary-pitfall">${t.pitfall}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleGlossary(el) { el.classList.toggle('open'); }
+function filterGlossary() { renderGlossary(); }
+
+// ============================================================
+// INIT
+// ============================================================
+loadState();
+filteredTerms = getFilteredTerms();
+updateStats();
+updateFlashcard();
+renderGlossary();
+</script>
+
+</body>
+</html>
